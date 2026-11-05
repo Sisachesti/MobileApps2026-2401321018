@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/dashboardFragment">
+
+    <fragment
+        android:id="@+id/dashboardFragment"
+        android:name="com.example.smartstudytracker.ui.dashboard.DashboardFragment"
+        android:label="@string/dashboard">
+        <action
+            android:id="@+id/action_dashboard_to_sessionsList"
+            app:destination="@id/sessionsListFragment" />
+        <action
+            android:id="@+id/action_dashboard_to_sessionDetail"
+            app:destination="@id/sessionDetailFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/sessionsListFragment"
+        android:name="com.example.smartstudytracker.ui.sessions.SessionsListFragment"
+        android:label="@string/sessions">
+        <action
+            android:id="@+id/action_sessionsList_to_sessionDetail"
+            app:destination="@id/sessionDetailFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/sessionDetailFragment"
+        android:name="com.example.smartstudytracker.ui.sessiondetail.SessionDetailFragment"
+        android:label="@string/session_detail">
+        <argument
+            android:name="sessionId"
+            app:argType="long"
+            android:defaultValue="-1L" />
+    </fragment>
+
+</navigation>
