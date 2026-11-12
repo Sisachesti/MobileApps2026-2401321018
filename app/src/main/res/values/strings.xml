@@ -22,4 +22,7 @@
     <string name="calculated_duration">Session Duration: %1$s (%2$d mins)</string>
     <string name="error_end_time_before_start">End date &amp; time must be after start date &amp; time</string>
     <string name="error_subject_required">Subject is required</string>
+    <string name="take_photo">Take Photo</string>
+    <string name="pick_gallery">Pick Gallery</string>
+    <string name="photo_preview">Photo Preview</string>
 </resources>

@@ -1,13 +1,22 @@
 package com.example.smartstudytracker.ui.sessiondetail
 
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Bundle
+import android.os.Environment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
+import coil.load
 import com.example.smartstudytracker.R
 import com.example.smartstudytracker.data.local.StudyDatabase
 import com.example.smartstudytracker.data.repository.StudyRepository
@@ -18,6 +27,7 @@ import com.google.android.material.color.MaterialColors
 import com.google.android.material.datepicker.MaterialDatePicker
 import com.google.android.material.timepicker.MaterialTimePicker
 import com.google.android.material.timepicker.TimeFormat
+import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
@@ -38,6 +48,40 @@ class SessionDetailFragment : Fragment() {
     private val startCalendar = Calendar.getInstance()
     private val endCalendar = Calendar.getInstance().apply {
         add(Calendar.HOUR_OF_DAY, 1)
+    }
+
+    private var photoUriString: String? = null
+    private var tempCameraUri: Uri? = null
+
+    private val requestCameraPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
+        if (isGranted) {
+            launchCameraIntentInternal()
+        } else {
+            Toast.makeText(requireContext(), "Camera permission is required to take photos", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private val takePictureLauncher = registerForActivityResult(ActivityResultContracts.TakePicture()) { success ->
+        if (success && tempCameraUri != null) {
+            photoUriString = tempCameraUri.toString()
+            binding.ivPhotoPreview.load(tempCameraUri)
+        }
+    }
+
+    private val pickGalleryLauncher = registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
+        uri?.let {
+            try {
+                requireContext().contentResolver.takePersistableUriPermission(
+                    it, Intent.FLAG_GRANT_READ_URI_PERMISSION
+                )
+            } catch (e: Exception) {
+                // Ignore if permission not persistable
+            }
+            photoUriString = it.toString()
+            binding.ivPhotoPreview.load(it)
+        }
     }
 
     override fun onCreateView(
@@ -68,6 +112,11 @@ class SessionDetailFragment : Fragment() {
                 startCalendar.timeInMillis = it.dateTimestamp
                 endCalendar.timeInMillis = it.dateTimestamp + (it.durationMinutes * 60 * 1000L)
 
+                if (!it.photoUri.isNullOrBlank()) {
+                    photoUriString = it.photoUri
+                    binding.ivPhotoPreview.load(it.photoUri)
+                }
+
                 updateDateTimeDisplays()
                 calculateAndDisplayDuration()
             }
@@ -91,6 +140,9 @@ class SessionDetailFragment : Fragment() {
         binding.etEndDateTime.setOnClickListener(openEndPicker)
         binding.tilEndDateTime.setOnClickListener(openEndPicker)
 
+        binding.btnTakePhoto.setOnClickListener { launchCameraIntent() }
+        binding.btnPickGallery.setOnClickListener { launchGalleryPicker() }
+
         binding.btnSave.setOnClickListener {
             val subject = binding.etSubject.text.toString().trim()
             val durationStr = binding.etDuration.text.toString().trim()
@@ -108,8 +160,35 @@ class SessionDetailFragment : Fragment() {
                 return@setOnClickListener
             }
 
-            viewModel.saveSessionWithTimestamp(sessionId, subject, minutes, startCalendar.timeInMillis, notes)
+            viewModel.saveSessionWithPhoto(sessionId, subject, minutes, startCalendar.timeInMillis, notes, photoUriString)
         }
+    }
+
+    private fun launchCameraIntent() {
+        if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+            launchCameraIntentInternal()
+        } else {
+            requestCameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+        }
+    }
+
+    private fun launchCameraIntentInternal() {
+        try {
+            val imagesDir = File(requireContext().getExternalFilesDir(Environment.DIRECTORY_PICTURES), "study_photos")
+            if (!imagesDir.exists()) imagesDir.mkdirs()
+            val file = File(imagesDir, "session_${System.currentTimeMillis()}.jpg")
+            val authority = "${requireContext().applicationContext.packageName}.fileprovider"
+            val uri = FileProvider.getUriForFile(requireContext(), authority, file)
+            tempCameraUri = uri
+            takePictureLauncher.launch(uri)
+        } catch (e: Exception) {
+            e.printStackTrace()
+            Toast.makeText(requireContext(), "Could not launch camera: ${e.message}", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun launchGalleryPicker() {
+        pickGalleryLauncher.launch("image/*")
     }
 
     private fun showStartDateTimePicker() {

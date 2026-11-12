@@ -13,13 +13,15 @@ public class StudySessionEntity {
     private int durationMinutes;
     private long dateTimestamp;
     private String notes;
+    private String photoUri;
 
-    public StudySessionEntity(long id, String subject, int durationMinutes, long dateTimestamp, String notes) {
+    public StudySessionEntity(long id, String subject, int durationMinutes, long dateTimestamp, String notes, String photoUri) {
         this.id = id;
         this.subject = subject;
         this.durationMinutes = durationMinutes;
         this.dateTimestamp = dateTimestamp;
         this.notes = notes != null ? notes : "";
+        this.photoUri = photoUri != null ? photoUri : "";
     }
 
     public long getId() {
@@ -60,5 +62,13 @@ public class StudySessionEntity {
 
     public void setNotes(String notes) {
         this.notes = notes;
+    }
+
+    public String getPhotoUri() {
+        return photoUri;
+    }
+
+    public void setPhotoUri(String photoUri) {
+        this.photoUri = photoUri;
     }
 }

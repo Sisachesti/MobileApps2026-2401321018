@@ -23,14 +23,10 @@ class SessionDetailViewModel(private val repository: StudyRepository) : ViewMode
         }
     }
 
-    fun saveSession(id: Long, subject: String, minutes: Int, notes: String) {
-        saveSessionWithTimestamp(id, subject, minutes, System.currentTimeMillis(), notes)
-    }
-
-    fun saveSessionWithTimestamp(id: Long, subject: String, minutes: Int, timestamp: Long, notes: String) {
+    fun saveSessionWithPhoto(id: Long, subject: String, minutes: Int, timestamp: Long, notes: String, photoUri: String? = null) {
         viewModelScope.launch {
             val entityId = if (id > 0) id else 0L
-            val entity = StudySessionEntity(entityId, subject, minutes, timestamp, notes)
+            val entity = StudySessionEntity(entityId, subject, minutes, timestamp, notes, photoUri ?: "")
 
             if (id > 0) {
                 repository.updateSession(entity)

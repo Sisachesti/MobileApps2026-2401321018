@@ -1,11 +1,13 @@
 package com.example.smartstudytracker.ui.sessions
 
+import android.annotation.SuppressLint
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
+import coil.load
 import com.example.smartstudytracker.data.local.StudySessionEntity
 import com.example.smartstudytracker.databinding.ItemStudySessionBinding
 import com.example.smartstudytracker.utils.DateFormatter
@@ -41,6 +43,15 @@ class SessionAdapter(
                 binding.tvNotes.visibility = View.GONE
             }
 
+            if (!session.photoUri.isNullOrBlank()) {
+                binding.ivSessionPhoto.visibility = View.VISIBLE
+                binding.ivSessionPhoto.load(session.photoUri) {
+                    crossfade(true)
+                }
+            } else {
+                binding.ivSessionPhoto.visibility = View.GONE
+            }
+
             binding.root.setOnClickListener { onItemClick(session) }
 
             if (onDeleteClick != null) {
@@ -56,6 +67,7 @@ class SessionAdapter(
         override fun areItemsTheSame(oldItem: StudySessionEntity, newItem: StudySessionEntity) =
             oldItem.id == newItem.id
 
+        @SuppressLint("DiffUtilEquals")
         override fun areContentsTheSame(oldItem: StudySessionEntity, newItem: StudySessionEntity) =
             oldItem == newItem
     }

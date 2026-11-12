@@ -6,7 +6,7 @@ import androidx.room.Database;
 import androidx.room.Room;
 import androidx.room.RoomDatabase;
 
-@Database(entities = {StudySessionEntity.class}, version = 1, exportSchema = false)
+@Database(entities = {StudySessionEntity.class}, version = 2, exportSchema = false)
 public abstract class StudyDatabase extends RoomDatabase {
 
     public abstract StudySessionDao studySessionDao();
@@ -21,7 +21,7 @@ public abstract class StudyDatabase extends RoomDatabase {
                             context.getApplicationContext(),
                             StudyDatabase.class,
                             "study_tracker_db"
-                    ).build();
+                    ).fallbackToDestructiveMigration().build();
                 }
             }
         }
